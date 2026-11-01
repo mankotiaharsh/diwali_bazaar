@@ -11,7 +11,7 @@ export const BRAND = {
   contactAddress: "",
   supportHours: "Monday to Saturday, 10 AM – 7 PM IST",
   // Minimum shagun shown in the legal pages. The backend (SHAGUN_AMOUNT) enforces it — keep them equal.
-  shagunAmount: 51,
+  shagunAmount: 21,
   // Shown as "Last updated" on the Terms and Privacy pages — change it whenever you edit them.
-  legalUpdated: "28 October 2026",
+  legalUpdated: "1 November 2026",
 };
