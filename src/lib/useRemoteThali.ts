@@ -4,7 +4,7 @@ import { fromThaliData } from "./thali";
 
 export type RemoteThali =
   | { state: "loading"; slow: boolean }
-  | { state: "ok"; thali: ReturnType<typeof fromThaliData> }
+  | { state: "ok"; thali: ReturnType<typeof fromThaliData>; photoUrls: string[] }
   | { state: "notfound" }
   | { state: "error"; message: string; retry: () => void };
 
@@ -27,7 +27,8 @@ export function useRemoteThali(id: string): RemoteThali {
       .thali(id)
       .then((r) => {
         const thali = fromThaliData(r.thali);
-        if (alive) setResult(thali.items.length ? { state: "ok", thali } : { state: "notfound" });
+        const photoUrls = (r.photo_urls ?? []).filter((u) => typeof u === "string");
+        if (alive) setResult(thali.items.length ? { state: "ok", thali, photoUrls } : { state: "notfound" });
       })
       .catch((e) => {
         if (!alive) return;

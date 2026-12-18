@@ -40,6 +40,7 @@ import kalash from "../assets/items/pooja-kalash.svg";
 import ghanti from "../assets/items/pooja-ghanti.svg";
 import dryFruits from "../assets/items/dry-fruits.svg";
 import note from "../assets/items/note.svg";
+import photos from "../assets/items/photos.svg";
 // Birthday
 import cakeChocolate from "../assets/items/cake-chocolate.svg";
 import cakeStrawberry from "../assets/items/cake-strawberry.svg";
@@ -103,10 +104,12 @@ export type ItemId =
   | "fireworks"
   | "cheers";
 
-export type ShelfKind = "free" | "soon" | "note";
+export type ShelfKind = "free" | "soon" | "note" | "photos";
+/** Shelf tiles that aren't items: the note and the photos. */
+export type ExtraShelfId = "note" | "photos";
 
 export interface ShopItem {
-  id: ItemId | "note";
+  id: ItemId | ExtraShelfId;
   name: string;
   image: string;
   kind: ShelfKind;
@@ -348,6 +351,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "diya", name: "Diya", image: diyaMitti, kind: "free", blurb: "Choose the diya for the centre." },
   { id: "chocolate", name: "Chocolate", image: milkChoco, kind: "free", blurb: "Bars, truffles and a golden gift box." },
   { id: "note", name: "Write a note", image: note, kind: "note", blurb: "Say what's in your heart." },
+  { id: "photos", name: "Add photos", image: photos, kind: "photos", blurb: "Add your favourite photos together." },
   // Birthday
   { id: "cake", name: "Cake", image: cakeChocolate, kind: "free", blurb: "Choose the cake for the centre." },
   { id: "balloons", name: "Balloons", image: balloonsBunch, kind: "free", blurb: "A bunch, a heart or a golden star." },
@@ -367,10 +371,10 @@ export const SHOP_ITEMS: ShopItem[] = [
 
 export const ITEM_BY_ID = Object.fromEntries(
   SHOP_ITEMS.map((i) => [i.id, i]),
-) as Record<ItemId | "note", ShopItem>;
+) as Record<ItemId | ExtraShelfId, ShopItem>;
 
 export const isItemId = (id: unknown): id is ItemId =>
-  typeof id === "string" && id !== "note" && id in ITEM_BY_ID;
+  typeof id === "string" && id !== "note" && id !== "photos" && id in ITEM_BY_ID;
 
 /** Clean up styles from storage or a link: known ids only, no repeats, defaults where missing. Accepts old single-string values. */
 export function normalizeStyles(raw: unknown): StyleChoice {

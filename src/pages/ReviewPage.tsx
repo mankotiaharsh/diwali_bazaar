@@ -7,9 +7,10 @@ import { OCCASIONS } from "../data/occasions";
 import { ApiError, formatRupees, usePublicConfig } from "../lib/api";
 import { payForThali, type PayOutcome, type PayStep } from "../lib/payment";
 import { toThaliData } from "../lib/thali";
-import { billFor, billTotal, priceLabel } from "../lib/pricing";
+import { billFor, billTotal, photosPrice, priceLabel } from "../lib/pricing";
 import { Footer } from "../components/Footer";
 import { NoteModal } from "../components/NoteModal";
+import { PhotoModal } from "../components/PhotoModal";
 
 const STEP_LABEL: Record<PayStep, string> = {
   creating: "Creating your order…",
@@ -54,6 +55,7 @@ export default function ReviewPage() {
   const [choice, setChoice] = useState<number | "custom" | null>(null);
   const [customAmount, setCustomAmount] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
   const [billExpanded, setBillExpanded] = useState(false);
   const [step, setStep] = useState<PayStep | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -83,8 +85,9 @@ export default function ReviewPage() {
 
   // Display copy of the bill; the backend charges from its own price list.
   const bill = billFor(t.items, t.styles, config?.item_prices);
-  const itemsTotal = billTotal(bill);
-  const billLineCount = bill.length + (t.note ? 1 : 0);
+  const photosFee = photosPrice(config?.item_prices, t.photos.length);
+  const itemsTotal = billTotal(bill) + photosFee;
+  const billLineCount = bill.length + (t.note ? 1 : 0) + (t.photos.length ? 1 : 0);
   const total = amountOk ? itemsTotal + amount! : null;
 
   // Every problem with the form. Format errors show while typing; "required" ones only after a Pay attempt.
@@ -142,7 +145,7 @@ export default function ReviewPage() {
         <Link to={o.path} className="back">← Back to the {o.name.toLowerCase()} shop</Link>
         <h1 className="title">Your {o.giftTitle}</h1>
 
-        <ThaliPlate occasion={o.id} items={t.items} styles={t.styles} />
+        <ThaliPlate occasion={o.id} items={t.items} styles={t.styles} photos={t.photos.flatMap((p) => (p.url ? [p.url] : []))} />
 
         <ul className="contents">
           {t.items.map((id) => {
@@ -166,6 +169,23 @@ export default function ReviewPage() {
           </div>
         ) : (
           <button className="add-note" disabled={busy} onClick={() => setNoteOpen(true)}>+ Add a note</button>
+        )}
+
+        {t.photos.length > 0 ? (
+          <div className="review-photos">
+            <div className="review-photo-row">
+              {t.photos.map((p, i) => (
+                <span key={p.id} className="review-photo" style={{ ["--tilt" as string]: `${i % 2 ? 3 : -3}deg` }}>
+                  {p.url ? <img src={p.url} alt={`Photo ${i + 1}`} /> : "📷"}
+                </span>
+              ))}
+            </div>
+            <button className="add-note" disabled={busy} onClick={() => setPhotosOpen(true)}>Edit photos</button>
+          </div>
+        ) : (
+          config?.photos_enabled && (
+            <button className="add-note" disabled={busy} onClick={() => setPhotosOpen(true)}>+ Add photos</button>
+          )
         )}
 
         <div className="card form">
@@ -300,6 +320,12 @@ export default function ReviewPage() {
                     <span className="bill-price is-free">Free</span>
                   </li>
                 )}
+                {t.photos.length > 0 && (billExpanded || bill.length + (t.note ? 1 : 0) < BILL_PREVIEW) && (
+                  <li>
+                    <span className="bill-name">Your photos ({t.photos.length})</span>
+                    <span className={`bill-price${photosFee ? "" : " is-free"}`}>{priceLabel(photosFee)}</span>
+                  </li>
+                )}
               </ul>
               {billLineCount > BILL_PREVIEW && (
                 <button
@@ -356,6 +382,7 @@ export default function ReviewPage() {
         <Footer />
       </div>
       <NoteModal open={noteOpen} onClose={() => setNoteOpen(false)} />
+      <PhotoModal open={photosOpen} onClose={() => setPhotosOpen(false)} />
     </div>
   );
 }

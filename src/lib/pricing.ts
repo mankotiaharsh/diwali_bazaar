@@ -32,6 +32,9 @@ export function billFor(items: ItemId[], styles: StyleChoice, prices: Prices | u
 
 export const billTotal = (lines: BillLine[]) => lines.reduce((sum, l) => sum + l.price, 0);
 
+/** Photos cost one flat price for the whole gift, however many there are (backend key "photos"). */
+export const photosPrice = (prices: Prices | undefined, count: number) => (count > 0 ? priceOf(prices, "photos") : 0);
+
 /** Shelf badge: "Free", "₹10", "Free options" when some designs are free, or "From ₹10". */
 export function shelfBadge(id: ItemId, prices: Prices): string {
   if (!isStyled(id)) return priceLabel(priceOf(prices, id));

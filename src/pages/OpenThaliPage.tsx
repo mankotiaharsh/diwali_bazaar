@@ -4,6 +4,7 @@ import { useRemoteThali } from "../lib/useRemoteThali";
 import happyUrl from "../assets/sounds/happy.mp3";
 import { ThaliPlate } from "../components/ThaliPlate";
 import { GiftList } from "../components/GiftList";
+import { PhotoGallery } from "../components/PhotoGallery";
 import { Sky } from "../components/Sky";
 import { BRAND } from "../config/brand";
 import { OCCASIONS } from "../data/occasions";
@@ -112,13 +113,14 @@ export default function OpenThaliPage() {
             {muted ? "🔇" : "🔊"}
           </button>
           <p className="kicker">{o.wish}, {to}!</p>
-          <ThaliPlate occasion={o.id} items={thali.items} styles={thali.styles} animate />
+          <ThaliPlate occasion={o.id} items={thali.items} styles={thali.styles} photos={remote.state === "ok" ? remote.photoUrls : []} animate />
           {showNote && (
             <div className="note-card pop-in">
               {thali.note && <p>“{thali.note}”</p>}
               <p className="sign">— with love, {from}</p>
             </div>
           )}
+          {showNote && remote.state === "ok" && <PhotoGallery urls={remote.photoUrls} from={from} />}
           {showNote && <GiftList occasion={o.id} items={thali.items} styles={thali.styles} from={from} />}
           {showNote && (
             <div className="make-own pop-in">

@@ -3,15 +3,15 @@ import { useThali } from "../state/ThaliContext";
 import { itemLooks } from "../data/items";
 import { OCCASIONS } from "../data/occasions";
 import { usePublicConfig } from "../lib/api";
-import { billFor, billTotal } from "../lib/pricing";
+import { billFor, billTotal, photosPrice } from "../lib/pricing";
 
 export function BasketBar() {
-  const { items, styles, note, occasion } = useThali();
+  const { items, styles, note, photos, occasion } = useThali();
   const o = OCCASIONS[occasion];
-  const count = items.reduce((n, id) => n + itemLooks(id, styles).length, 0) + (note.trim() ? 1 : 0);
+  const count = items.reduce((n, id) => n + itemLooks(id, styles).length, 0) + (note.trim() ? 1 : 0) + photos.length;
   const empty = items.length === 0;
   const prices = usePublicConfig()?.item_prices;
-  const itemsTotal = prices ? billTotal(billFor(items, styles, prices)) : 0;
+  const itemsTotal = prices ? billTotal(billFor(items, styles, prices)) + photosPrice(prices, photos.length) : 0;
 
   return (
     <div className="basket-bar">

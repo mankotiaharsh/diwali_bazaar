@@ -47,6 +47,16 @@ export interface PublicConfig {
   receipts_enabled: boolean;
   /** Whole rupees per "item" or "item:design"; missing = free. */
   item_prices: Record<string, number>;
+  photos_enabled: boolean;
+  max_photos: number;
+}
+
+export interface UploadedPhoto {
+  id: string;
+  /** Temporary preview link (a few hours). */
+  url: string | null;
+  width: number;
+  height: number;
 }
 
 export interface CheckoutInput {
@@ -79,8 +89,25 @@ export const api = {
     request<CheckoutResponse>("/api/thalis/checkout", { method: "POST", body: JSON.stringify(input) }),
   verify: (orderId: string) =>
     request<VerifyResponse>("/api/thalis/verify", { method: "POST", body: JSON.stringify({ order_id: orderId }) }),
-  thali: (id: string) => request<{ id: string; thali: unknown }>(`/api/thalis/${encodeURIComponent(id)}`),
+  thali: (id: string) =>
+    request<{ id: string; thali: unknown; photo_urls?: string[] }>(`/api/thalis/${encodeURIComponent(id)}`),
 };
+
+/** Upload one (already shrunk) photo. Sent as a form, so the browser sets the multipart header itself. */
+export async function uploadPhoto(photo: Blob): Promise<UploadedPhoto> {
+  if (!BASE) throw new ApiError("The app isn't connected to its server (VITE_API_BASE_URL is missing).", 0);
+  const form = new FormData();
+  form.append("file", photo, "photo.jpg");
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}/api/photos`, { method: "POST", body: form });
+  } catch {
+    throw new ApiError("Can't reach the server. Check your internet connection and try again.", 0);
+  }
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(errorMessage(body, res.status), res.status);
+  return body as UploadedPhoto;
+}
 
 /**
  * Ask the backend whether an order is paid. Right after the popup closes Cashfree can take a moment

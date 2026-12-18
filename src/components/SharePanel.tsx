@@ -42,7 +42,8 @@ export function SharePanel({ occasion, url, from, to }: Props) {
         </a>
         <button className="btn btn-ghost" onClick={nativeShare}>Share…</button>
       </div>
-      <a className="preview-link" href={url} target="_blank" rel="noreferrer">Preview what {to} will see ↗</a>
+      {/* Preview on this site (localhost while testing); the link you share still uses the official address. */}
+      <a className="preview-link" href={new URL(url).pathname} target="_blank" rel="noreferrer">Preview what {to} will see ↗</a>
       {toast.node}
     </div>
   );

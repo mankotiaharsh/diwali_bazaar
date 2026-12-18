@@ -327,6 +327,13 @@ a { color: inherit; }
 .thali-item { width: 26%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.25)); }
 .thali-centre { left: 50%; top: 46%; width: 38%; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
 .thali.theme-christmas .thali-centre, .thali.theme-birthday .thali-centre { width: 40%; top: 47%; }
+.thali-photo { position: absolute; transform: translate(-50%, -50%); z-index: 1; }
+.thali-photo-frame {
+  background: #fff; padding: 6% 6% 18%; border-radius: 3px;
+  box-shadow: 0 4px 8px rgba(0,0,0,.3);
+}
+.thali-photo-frame img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 1px; background: #eee; }
+.thali-animate .thali-photo,
 .thali-animate .thali-item, .thali-animate .thali-centre { animation: land .6s both cubic-bezier(.2, 1.4, .4, 1); }
 .thali-animate .thali-base { animation: spinIn .8s both ease-out; }
 
@@ -886,3 +893,78 @@ a { color: inherit; }
   .rv { opacity: 1; transform: none; }
   .phone, .float-tag, .count-art img, .ticker-track, .btn-hero::after, .scene-float { animation: none !important; }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   Photos: picker, review strip, recipient gallery
+   ════════════════════════════════════════════════════════════════ */
+.badge-photos { background: #dcfce7; color: #166534; }
+.shelf-item.kind-photos img { object-fit: cover; border-radius: 10px; }
+.photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+.photo-tile, .photo-add {
+  position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden;
+  display: grid; place-items: center;
+}
+.photo-tile {
+  margin: 0; background: #fff; padding: 6px 6px 18px; box-shadow: 0 6px 16px rgba(0,0,0,.14); transform: rotate(var(--tilt, 0deg));
+  animation: pop .35s both ease-out;
+}
+.photo-tile img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.photo-missing { font-size: 2rem; opacity: .5; }
+.photo-tile.is-loading { background: #f5f3ff; }
+.photo-remove {
+  position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0;
+  background: rgba(15, 10, 46, .75); color: #fff; font-size: 18px; line-height: 1;
+}
+.photo-remove:hover { background: #dc2626; }
+.photo-add {
+  border: 2px dashed rgba(var(--brand-rgb), .4); background: rgba(var(--brand-rgb), .05); color: var(--brand);
+  font-weight: 600; font-size: .9rem; display: flex; flex-direction: column; gap: 4px; justify-content: center;
+}
+.photo-add span { font-size: 2rem; line-height: 1; }
+.photo-add:hover { background: rgba(var(--brand-rgb), .1); border-color: var(--brand); }
+.photo-error { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #fef2f2; color: #991b1b; font-size: .85rem; }
+.photo-privacy { margin: 0 0 12px; font-size: .78rem; color: var(--muted); text-align: center; }
+.spinner {
+  width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(var(--brand-rgb), .2); border-top-color: var(--brand);
+  animation: spin .8s linear infinite;
+}
+
+.review-photos { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.review-photo-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.review-photo {
+  width: 76px; height: 86px; padding: 5px 5px 14px; background: #fff; border-radius: 6px; display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,.15); transform: rotate(var(--tilt, 0deg)); font-size: 1.6rem;
+}
+.review-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; }
+
+.gallery { width: 100%; text-align: center; }
+.gallery h2 { margin: 0 0 14px; font-family: var(--font-display); font-weight: 400; color: #fde68a; font-size: 1.3rem; }
+.theme-birthday .gallery h2, .theme-christmas .gallery h2, .theme-new-year .gallery h2 { font-weight: 600; }
+.gallery-row { display: grid; gap: 14px; justify-content: center; grid-template-columns: repeat(2, minmax(0, 200px)); }
+.gallery-row.count-1 { grid-template-columns: minmax(0, 280px); }
+.polaroid {
+  border: 0; padding: 8px 8px 30px; background: #fff; border-radius: 4px; cursor: zoom-in;
+  box-shadow: 0 14px 30px rgba(0,0,0,.35); transform: rotate(var(--tilt, 0deg));
+  animation: polaroidIn .6s both cubic-bezier(.2, 1.3, .4, 1); transition: transform .2s;
+}
+.polaroid:hover { transform: rotate(0deg) scale(1.04); }
+.polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+@keyframes polaroidIn { from { opacity: 0; transform: translateY(40px) rotate(calc(var(--tilt) * 4)) scale(.7); } to { opacity: 1; transform: rotate(var(--tilt)); } }
+.lightbox {
+  position: fixed; inset: 0; z-index: 1000; background: rgba(5, 3, 20, .94);
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: max(64px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  animation: fade .2s; overscroll-behavior: contain;
+}
+.lightbox-stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.lightbox-stage img {
+  display: block; max-width: min(100%, 1100px); max-height: 100%; width: auto; height: auto; object-fit: contain;
+  border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.5); background: #fff; animation: fade .25s;
+}
+.lightbox-nav { flex: none; display: flex; align-items: center; gap: 18px; color: #fff; font-weight: 600; font-size: 1rem; }
+.lightbox-nav button, .lightbox-close {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12);
+  color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center;
+}
+.lightbox-nav button:hover, .lightbox-close:hover { background: rgba(255,255,255,.25); }
+.lightbox-close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 1; }

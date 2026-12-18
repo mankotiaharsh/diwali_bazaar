@@ -10,7 +10,7 @@ interface Props {
   badge?: string;
 }
 
-const BADGE: Record<ShopItem["kind"], string> = { free: "Free", soon: "Soon", note: "Note" };
+const BADGE: Record<ShopItem["kind"], string> = { free: "Free", soon: "Soon", note: "Note", photos: "Free" };
 
 export function ShelfItem({ item, image, selected, onClick, index, badge }: Props) {
   return (

@@ -8,6 +8,7 @@ import { ShelfItem } from "../components/ShelfItem";
 import { BasketBar } from "../components/BasketBar";
 import { StylePicker } from "../components/StylePicker";
 import { NoteModal } from "../components/NoteModal";
+import { PhotoModal } from "../components/PhotoModal";
 import { Footer } from "../components/Footer";
 import { OccasionTabs } from "../components/OccasionTabs";
 import { Sky } from "../components/Sky";
@@ -22,8 +23,10 @@ export default function ShopPage({ occasion }: { occasion: OccasionId }) {
   const o = OCCASIONS[occasion];
   const [picking, setPicking] = useState<StyledItemId | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
   const toast = useToast();
-  const prices = usePublicConfig()?.item_prices;
+  const config = usePublicConfig();
+  const prices = config?.item_prices;
 
   // Entering a shop makes its basket the current one (before paint, so the basket bar never flashes another shop's).
   useLayoutEffect(() => thali.setOccasion(occasion), [occasion]);
@@ -33,12 +36,14 @@ export default function ShopPage({ occasion }: { occasion: OccasionId }) {
     document.title = `${o.giftTitle} — ${BRAND.name}`;
   }, [o]);
 
-  const shelf = o.shelf.map((id) => ITEM_BY_ID[id]);
+  // The photos tile only shows when the server can store photos.
+  const shelf = o.shelf.filter((id) => id !== "photos" || config?.photos_enabled).map((id) => ITEM_BY_ID[id]);
 
   const onPick = (item: ShopItem) => {
     playClick();
     if (item.kind === "soon") return toast.show(`${item.name} is coming soon ✨`);
     if (item.kind === "note") return setNoteOpen(true);
+    if (item.kind === "photos") return setPhotosOpen(true);
     if (isStyled(item.id)) return setPicking(item.id);
     const id = item.id as ItemId;
     thali.toggle(id);
@@ -79,10 +84,15 @@ export default function ShopPage({ occasion }: { occasion: OccasionId }) {
                 key={item.id}
                 index={i}
                 item={item}
-                image={onIt ? itemLooks(item.id as ItemId, thali.styles)[0].image : undefined}
-                selected={item.id === "note" ? ready && !!thali.note : onIt}
+                image={onIt ? itemLooks(item.id as ItemId, thali.styles)[0].image : item.id === "photos" && ready ? thali.photos[0]?.url ?? undefined : undefined}
+                selected={item.id === "note" ? ready && !!thali.note : item.id === "photos" ? ready && thali.photos.length > 0 : onIt}
                 onClick={() => onPick(item)}
-                badge={prices && item.kind === "free" ? shelfBadge(item.id as ItemId, prices) : undefined}
+                badge={
+                  !prices ? undefined
+                  : item.kind === "free" ? shelfBadge(item.id as ItemId, prices)
+                  : item.kind === "photos" ? priceLabel(priceOf(prices, "photos"))
+                  : undefined
+                }
               />
             );
           })}
@@ -94,6 +104,7 @@ export default function ShopPage({ occasion }: { occasion: OccasionId }) {
       {ready && <BasketBar />}
       <StylePicker itemId={picking} onClose={() => setPicking(null)} />
       <NoteModal open={noteOpen} onClose={() => setNoteOpen(false)} />
+      <PhotoModal open={photosOpen} onClose={() => setPhotosOpen(false)} />
       {toast.node}
     </div>
   );

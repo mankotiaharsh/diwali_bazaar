@@ -2,7 +2,7 @@ import thaliImg from "../assets/thali.svg";
 import plateBirthday from "../assets/plate-birthday.svg";
 import plateChristmas from "../assets/plate-christmas.svg";
 import plateNewYear from "../assets/plate-new-year.svg";
-import { DEFAULT_STYLES, ITEM_BY_ID, getStyle, type ItemId, type StyleChoice, type StyledItemId } from "./items";
+import { DEFAULT_STYLES, ITEM_BY_ID, getStyle, isItemId, type ExtraShelfId, type ItemId, type StyleChoice, type StyledItemId } from "./items";
 import { BRAND } from "../config/brand";
 
 /**
@@ -24,7 +24,7 @@ export interface Occasion {
   /** The single-pick item that sits in the middle of the plate. */
   centre: StyledItemId;
   /** Shelf order in this shop. */
-  shelf: (ItemId | "note")[];
+  shelf: (ItemId | ExtraShelfId)[];
   plate: string;
   plateAlt: string;
   /** "Happy Diwali", "Happy Birthday"… */
@@ -79,7 +79,7 @@ export const OCCASIONS: Record<OccasionId, Occasion> = {
     gift: "box",
     giftTitle: "Birthday Box",
     centre: "cake",
-    shelf: ["cake", "balloons", "gifts", "treats", "party", "chocolate", "note"],
+    shelf: ["cake", "balloons", "gifts", "treats", "party", "chocolate", "photos", "note"],
     plate: plateBirthday,
     plateAlt: "A party plate with a lace edge",
     wish: "Happy Birthday",
@@ -107,7 +107,7 @@ export const OCCASIONS: Record<OccasionId, Occasion> = {
     gift: "hamper",
     giftTitle: "Christmas Hamper",
     centre: "tree",
-    shelf: ["tree", "ornaments", "xmas-treats", "santa", "gifts", "chocolate", "note"],
+    shelf: ["tree", "ornaments", "xmas-treats", "santa", "gifts", "chocolate", "photos", "note"],
     plate: plateChristmas,
     plateAlt: "A plate ringed with a holly wreath",
     wish: "Merry Christmas",
@@ -135,7 +135,7 @@ export const OCCASIONS: Record<OccasionId, Occasion> = {
     gift: "hamper",
     giftTitle: "New Year Hamper",
     centre: "midnight",
-    shelf: ["midnight", "fireworks", "cheers", "party", "balloons", "chocolate", "note"],
+    shelf: ["midnight", "fireworks", "cheers", "party", "balloons", "chocolate", "photos", "note"],
     plate: plateNewYear,
     plateAlt: "A midnight-blue plate with golden stars",
     wish: "Happy New Year",
@@ -163,7 +163,7 @@ export const OCCASIONS: Record<OccasionId, Occasion> = {
     gift: "thali",
     giftTitle: "Diwali Thali",
     centre: "diya",
-    shelf: ["sajavat", "phool", "mithai", "dry-fruits", "patakhe", "pooja", "diya", "chocolate", "note"],
+    shelf: ["sajavat", "phool", "mithai", "dry-fruits", "patakhe", "pooja", "diya", "chocolate", "photos", "note"],
     plate: thaliImg,
     plateAlt: "Brass pooja thali",
     wish: "Happy Diwali",
@@ -191,9 +191,9 @@ export const DEFAULT_OCCASION: OccasionId = "diwali";
 export const isOccasionId = (v: unknown): v is OccasionId => typeof v === "string" && v in OCCASIONS;
 export const occasionOf = (v: unknown): Occasion => OCCASIONS[isOccasionId(v) ? v : DEFAULT_OCCASION];
 
-/** Items on this occasion's shelf (the note is not an item). */
+/** Items on this occasion's shelf (the note and photos tiles are not items). */
 export const isShelfItem = (occasion: OccasionId, id: unknown): id is ItemId =>
-  typeof id === "string" && id !== "note" && id in ITEM_BY_ID && OCCASIONS[occasion].shelf.includes(id as ItemId);
+  isItemId(id) && id in ITEM_BY_ID && OCCASIONS[occasion].shelf.includes(id);
 
 /** Whole days until the occasion, or null if it has no date (birthdays) or none is known yet. */
 export function daysUntil(o: Occasion, now = new Date()): number | null {

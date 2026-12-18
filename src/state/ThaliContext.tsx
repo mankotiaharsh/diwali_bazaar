@@ -2,11 +2,18 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { DEFAULT_STYLES, normalizeStyles, type ItemId, type StyleChoice, type StyledItemId } from "../data/items";
 import { DEFAULT_OCCASION, OCCASION_LIST, isOccasionId, isShelfItem, type OccasionId } from "../data/occasions";
 
+/** An uploaded photo: its server id and a temporary preview link. */
+export interface GiftPhoto {
+  id: string;
+  url: string | null;
+}
+
 /** What's being put together in one shop. */
 export interface Basket {
   items: ItemId[];
   styles: StyleChoice;
   note: string;
+  photos: GiftPhoto[];
 }
 
 interface StoredState {
@@ -32,6 +39,7 @@ interface ThaliApi extends ThaliState {
   /** Set the chosen designs; an empty list takes the item off. */
   setStyles: (item: StyledItemId, styleIds: string[]) => void;
   setNote: (n: string) => void;
+  setPhotos: (photos: GiftPhoto[]) => void;
   setNames: (from: string, to: string) => void;
   /** Empty the current shop's basket. */
   reset: () => void;
@@ -39,7 +47,7 @@ interface ThaliApi extends ThaliState {
 
 const KEY = "bazaar-basket:v2";
 const OLD_KEY = "diwali-thali:v1"; // single Diwali basket, before there were several shops
-const EMPTY_BASKET: Basket = { items: [], styles: DEFAULT_STYLES, note: "" };
+const EMPTY_BASKET: Basket = { items: [], styles: DEFAULT_STYLES, note: "", photos: [] };
 const EMPTY: StoredState = { occasion: DEFAULT_OCCASION, baskets: {}, from: "", to: "" };
 
 /** Drop items that aren't on this shop's shelf any more and fill in any new style defaults. */
@@ -49,6 +57,11 @@ function cleanBasket(occasion: OccasionId, raw: unknown): Basket {
     items: Array.isArray(b.items) ? b.items.filter((id) => isShelfItem(occasion, id)) : [],
     styles: normalizeStyles(b.styles),
     note: typeof b.note === "string" ? b.note : "",
+    photos: Array.isArray(b.photos)
+      ? b.photos
+          .filter((p): p is GiftPhoto => !!p && typeof p === "object" && typeof (p as GiftPhoto).id === "string")
+          .map((p) => ({ id: p.id, url: typeof p.url === "string" ? p.url : null }))
+      : [],
   };
 }
 
@@ -118,6 +131,7 @@ export function ThaliProvider({ children }: { children: ReactNode }) {
             : { ...b, items: b.items.filter((x) => x !== item) },
         ),
       setNote: (note) => edit((b) => ({ ...b, note })),
+      setPhotos: (photos) => edit((b) => ({ ...b, photos })),
       setNames: (from, to) => setState((s) => ({ ...s, from, to })),
       reset: () => edit(() => EMPTY_BASKET),
     };

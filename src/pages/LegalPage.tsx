@@ -187,6 +187,7 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
             "your name and the recipient's name;",
             "an optional personal message;",
             "the items you choose for the thali;",
+            "any photos you choose to add (we shrink them and remove hidden data such as location before storing them);",
             "your mobile number, which our payment partner Cashfree requires for every payment;",
             "your email address, to send your payment receipt and invoice.",
           ],
@@ -197,8 +198,9 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
         heading: "3. Where your thali is kept",
         body: [
           [
-            "On our servers. When you pay, your thali (names, items and message), your mobile number, your email address and the payment reference are stored in our database so the link can be opened. The link itself contains only a short random code.",
-            "In your browser tab. While you build a thali, your progress is kept in your browser for that tab only, so it isn't lost if you refresh. It is not sent to us until you pay, and it is cleared when you close the tab or tap \"Start over\".",
+            "On our servers. When you pay, your thali (names, items, message and any photos), your mobile number, your email address and the payment reference are stored in our database so the link can be opened. The link itself contains only a short random code.",
+            "In your browser tab. While you build a thali, your progress is kept in your browser for that tab only, so it isn't lost if you refresh. Apart from photos, it is not sent to us until you pay, and it is cleared when you close the tab or tap \"Start over\".",
+            "Photos. Photos you add are uploaded as soon as you choose them and kept in private storage (Supabase), never on a public page. Only people with the thali link can view them. Photos in a thali that is never paid for are deleted automatically within about a day.",
           ],
         ],
       },
@@ -227,6 +229,7 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
             "With the recipient. Sharing a link shares the thali with whoever opens it, and with anyone they forward it to. Your mobile number and email are never shown.",
             "With Cashfree. Your name, mobile number, email and the amount are shared with Cashfree Payments to process the payment. Your card, UPI or bank details go directly to Cashfree and never reach us.",
             "With our email provider. Your email address, name and receipt details are passed to our email delivery provider (Resend) only to send your receipt.",
+            "With our storage provider. Photos you add are stored privately with Supabase, which hosts our database and files.",
             "Through messaging apps. If you share a link through WhatsApp or another app, that app handles the link under its own privacy policy and may generate a preview of it.",
             "Legal requirements. We may disclose information where required by law or a valid order of a court or government authority.",
           ],

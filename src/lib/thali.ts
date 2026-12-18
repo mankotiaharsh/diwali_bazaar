@@ -9,6 +9,8 @@ export interface ThaliData {
   items: ItemId[];
   styles: Partial<StyleChoice>;
   note: string;
+  /** Uploaded photo ids. */
+  photos: string[];
 }
 
 /** What gets sent to the backend: only the designs of items actually on the thali. */
@@ -19,9 +21,10 @@ export function toThaliData(t: {
   items: ItemId[];
   styles: StyleChoice;
   note: string;
+  photos: { id: string }[];
 }): ThaliData {
   const styles = Object.fromEntries(STYLED_ITEMS.filter((id) => t.items.includes(id)).map((id) => [id, t.styles[id]]));
-  return { occasion: t.occasion, from: t.from, to: t.to, items: t.items, styles, note: t.note };
+  return { occasion: t.occasion, from: t.from, to: t.to, items: t.items, styles, note: t.note, photos: t.photos.map((p) => p.id) };
 }
 
 /**
@@ -38,6 +41,7 @@ export function fromThaliData(raw: unknown): ThaliData & { styles: StyleChoice }
     items: Array.isArray(r.items) ? r.items.filter((id) => isShelfItem(occasion, id)) : [],
     styles: normalizeStyles(r.styles),
     note: String(r.note ?? "").slice(0, NOTE_MAX),
+    photos: Array.isArray(r.photos) ? r.photos.filter((p): p is string => typeof p === "string") : [],
   };
 }
 

@@ -43,7 +43,7 @@ export default function SentPage() {
           <>
             <p className="paid-badge">✓ Shagun paid</p>
             <h1 className="title">Your {o.gift} for {remote.thali.to} is ready! {o.emoji}</h1>
-            <ThaliPlate occasion={o.id} items={remote.thali.items} styles={remote.thali.styles} />
+            <ThaliPlate occasion={o.id} items={remote.thali.items} styles={remote.thali.styles} photos={remote.photoUrls} />
             <div className="card form">
               <p className="sent-lead">Send this link to {remote.thali.to}. Anyone with the link can open the {o.gift}.</p>
               <SharePanel occasion={o.id} url={thaliUrl(id)} from={remote.thali.from} to={remote.thali.to} />
