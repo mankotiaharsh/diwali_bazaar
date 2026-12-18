@@ -1,52 +1,91 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { DEFAULT_STYLES, isItemId, normalizeStyles, type ItemId, type StyleChoice, type StyledItemId } from "../data/items";
+import { DEFAULT_STYLES, normalizeStyles, type ItemId, type StyleChoice, type StyledItemId } from "../data/items";
+import { DEFAULT_OCCASION, OCCASION_LIST, isOccasionId, isShelfItem, type OccasionId } from "../data/occasions";
 
-export interface ThaliState {
+/** What's being put together in one shop. */
+export interface Basket {
   items: ItemId[];
   styles: StyleChoice;
   note: string;
+}
+
+interface StoredState {
+  /** The shop the visitor is in (or was last in) — the review page builds this one. */
+  occasion: OccasionId;
+  baskets: Partial<Record<OccasionId, Basket>>;
+  from: string;
+  to: string;
+}
+
+export interface ThaliState extends Basket {
+  occasion: OccasionId;
   from: string;
   to: string;
 }
 
 interface ThaliApi extends ThaliState {
+  /** Switch shops. Each shop keeps its own basket, so nothing is lost by looking around. */
+  setOccasion: (o: OccasionId) => void;
   has: (id: ItemId) => boolean;
   toggle: (id: ItemId) => void;
   add: (id: ItemId) => void;
-  /** Set the chosen designs; an empty list takes the item off the thali. */
+  /** Set the chosen designs; an empty list takes the item off. */
   setStyles: (item: StyledItemId, styleIds: string[]) => void;
   setNote: (n: string) => void;
   setNames: (from: string, to: string) => void;
+  /** Empty the current shop's basket. */
   reset: () => void;
 }
 
-const KEY = "diwali-thali:v1";
-const EMPTY: ThaliState = { items: [], styles: DEFAULT_STYLES, note: "", from: "", to: "" };
+const KEY = "bazaar-basket:v2";
+const OLD_KEY = "diwali-thali:v1"; // single Diwali basket, before there were several shops
+const EMPTY_BASKET: Basket = { items: [], styles: DEFAULT_STYLES, note: "" };
+const EMPTY: StoredState = { occasion: DEFAULT_OCCASION, baskets: {}, from: "", to: "" };
 
-// The basket lives only as long as the tab: it survives a refresh and the Cashfree redirect,
-// but every new visit starts with an empty thali the visitor fills by their own choice.
-function load(): ThaliState {
+/** Drop items that aren't on this shop's shelf any more and fill in any new style defaults. */
+function cleanBasket(occasion: OccasionId, raw: unknown): Basket {
+  const b = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  return {
+    items: Array.isArray(b.items) ? b.items.filter((id) => isShelfItem(occasion, id)) : [],
+    styles: normalizeStyles(b.styles),
+    note: typeof b.note === "string" ? b.note : "",
+  };
+}
+
+// The baskets live only as long as the tab: they survive a refresh and the Cashfree redirect,
+// but every new visit starts empty, filled only by the visitor's own choices.
+function load(): StoredState {
   try {
-    localStorage.removeItem(KEY); // baskets saved long-term by earlier versions
+    localStorage.removeItem(OLD_KEY); // baskets saved long-term by early versions
     const raw = sessionStorage.getItem(KEY);
-    if (!raw) return EMPTY;
-    const saved = JSON.parse(raw);
-    // Drop items that no longer exist on the shelf and fill in any new style defaults.
-    return {
-      ...EMPTY,
-      ...saved,
-      items: Array.isArray(saved.items) ? saved.items.filter(isItemId) : [],
-      styles: normalizeStyles(saved.styles),
-    };
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const baskets: StoredState["baskets"] = {};
+      for (const o of OCCASION_LIST) if (saved.baskets?.[o.id]) baskets[o.id] = cleanBasket(o.id, saved.baskets[o.id]);
+      return {
+        occasion: isOccasionId(saved.occasion) ? saved.occasion : DEFAULT_OCCASION,
+        baskets,
+        from: String(saved.from ?? ""),
+        to: String(saved.to ?? ""),
+      };
+    }
+    // Someone mid-way through a Diwali thali when this version went live.
+    const old = sessionStorage.getItem(OLD_KEY);
+    if (old) {
+      const saved = JSON.parse(old);
+      sessionStorage.removeItem(OLD_KEY);
+      return { ...EMPTY, baskets: { diwali: cleanBasket("diwali", saved) }, from: String(saved.from ?? ""), to: String(saved.to ?? "") };
+    }
   } catch {
-    return EMPTY;
+    /* corrupt or unavailable storage — start fresh */
   }
+  return EMPTY;
 }
 
 const Ctx = createContext<ThaliApi | null>(null);
 
 export function ThaliProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<ThaliState>(load);
+  const [state, setState] = useState<StoredState>(load);
 
   useEffect(() => {
     try {
@@ -56,28 +95,33 @@ export function ThaliProvider({ children }: { children: ReactNode }) {
     }
   }, [state]);
 
-  const api = useMemo<ThaliApi>(
-    () => ({
-      ...state,
-      has: (id) => state.items.includes(id),
+  const api = useMemo<ThaliApi>(() => {
+    const basket = state.baskets[state.occasion] ?? EMPTY_BASKET;
+    /** Change the current shop's basket. */
+    const edit = (fn: (b: Basket) => Basket) =>
+      setState((s) => ({ ...s, baskets: { ...s.baskets, [s.occasion]: fn(s.baskets[s.occasion] ?? EMPTY_BASKET) } }));
+
+    return {
+      ...basket,
+      occasion: state.occasion,
+      from: state.from,
+      to: state.to,
+      setOccasion: (occasion) => setState((s) => (s.occasion === occasion ? s : { ...s, occasion })),
+      has: (id) => basket.items.includes(id),
       toggle: (id) =>
-        setState((s) => ({
-          ...s,
-          items: s.items.includes(id) ? s.items.filter((x) => x !== id) : [...s.items, id],
-        })),
-      add: (id) => setState((s) => (s.items.includes(id) ? s : { ...s, items: [...s.items, id] })),
+        edit((b) => ({ ...b, items: b.items.includes(id) ? b.items.filter((x) => x !== id) : [...b.items, id] })),
+      add: (id) => edit((b) => (b.items.includes(id) ? b : { ...b, items: [...b.items, id] })),
       setStyles: (item, styleIds) =>
-        setState((s) =>
+        edit((b) =>
           styleIds.length
-            ? { ...s, styles: { ...s.styles, [item]: styleIds }, items: s.items.includes(item) ? s.items : [...s.items, item] }
-            : { ...s, items: s.items.filter((x) => x !== item) },
+            ? { ...b, styles: { ...b.styles, [item]: styleIds }, items: b.items.includes(item) ? b.items : [...b.items, item] }
+            : { ...b, items: b.items.filter((x) => x !== item) },
         ),
-      setNote: (note) => setState((s) => ({ ...s, note })),
+      setNote: (note) => edit((b) => ({ ...b, note })),
       setNames: (from, to) => setState((s) => ({ ...s, from, to })),
-      reset: () => setState(EMPTY),
-    }),
-    [state],
-  );
+      reset: () => edit(() => EMPTY_BASKET),
+    };
+  }, [state]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

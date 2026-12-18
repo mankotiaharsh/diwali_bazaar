@@ -53,23 +53,24 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
   },
   terms: {
     title: "Terms & Conditions",
-    summary: `${name} lets you make a digital Diwali thali and send it as a link. Many items are free and some cost ₹10 each; each link also carries a shagun of at least ${SHAGUN}. Everything is paid together, securely through Cashfree. Be kind with what you write, share links only with people you trust, and remember that nothing here is a physical product.`,
+    summary: `${name} lets you make a digital gift — a Diwali thali, a birthday box, or a Christmas or New Year hamper — and send it as a link. Many items are free and some cost ₹10 each; each link also carries a shagun of at least ${SHAGUN}. Everything is paid together, securely through Cashfree. Be kind with what you write, share links only with people you trust, and remember that nothing here is a physical product.`,
     sections: [
       {
         heading: "1. About these terms",
         body: [
           `These Terms & Conditions ("Terms") govern your use of the ${name} website and service (the "Service"). By using the Service, you agree to these Terms. If you do not agree, please do not use the Service.`,
           `In these Terms, "we", "us" and "our" refer to ${name}, and "you" refers to anyone who uses the Service, including people who create a thali and people who open a thali link.`,
+          `In these Terms, a "thali" means any digital gift you build on the Service, whether it is a Diwali thali, a birthday box, a Christmas hamper or a New Year hamper.`,
         ],
       },
       {
         heading: "2. The Service",
         body: [
-          `${name} lets you choose illustrated items (such as a diya, mithai, phool, pooja samagri and patakhe), add an optional message and, after paying a one-time shagun, receive a link that shows your digital Diwali thali to whoever opens it.`,
+          `${name} lets you choose illustrated items (such as a diya, mithai, a birthday cake, balloons, a Christmas tree or fireworks), add an optional message and, after paying a one-time shagun, receive a link that shows your digital gift to whoever opens it.`,
           [
             "Building and previewing a thali is free. To create its share link you pay for any priced items you chose plus a shagun of at least the minimum shown (or any higher amount you choose).",
             "Every thali is a digital greeting only. No physical goods are sold, shipped or delivered, and the items shown are illustrations.",
-            "Patakhe (fireworks) in the Service are digital animations only. If you celebrate with real fireworks, please follow local laws, any restrictions on timing or type, and safety guidance.",
+            "Patakhe and fireworks in the Service are digital illustrations only. If you celebrate with real fireworks, please follow local laws, any restrictions on timing or type, and safety guidance.",
             "No account or sign-up is required.",
           ],
         ],
@@ -335,7 +336,7 @@ export default function LegalPage({ kind }: { kind: keyof typeof CONTENT }) {
   return (
     <div className="page legal-page">
       <div className="review-wrap">
-        <Link to="/" className="back">← Back to the shop</Link>
+        <Link to="/" className="back">← Back home</Link>
         <h1 className="title">{doc.title}</h1>
         <p className="legal-updated">Last updated: {BRAND.legalUpdated}</p>
 

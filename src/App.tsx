@@ -4,7 +4,9 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import { ThaliProvider } from "./state/ThaliContext";
 import { maskEvent } from "./lib/analytics";
 import { ScrollToTop } from "./components/ScrollToTop";
+import HomePage from "./pages/HomePage";
 import ShopPage from "./pages/ShopPage";
+import { OCCASION_LIST } from "./data/occasions";
 import ReviewPage from "./pages/ReviewPage";
 import OpenThaliPage from "./pages/OpenThaliPage";
 import LegalPage from "./pages/LegalPage";
@@ -18,7 +20,10 @@ export default function App() {
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
-          <Route path="/" element={<ShopPage />} />
+          <Route path="/" element={<HomePage />} />
+          {OCCASION_LIST.map((o) => (
+            <Route key={o.id} path={o.path} element={<ShopPage key={o.id} occasion={o.id} />} />
+          ))}
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/t/:id" element={<OpenThaliPage />} />
           <Route path="/sent/:id" element={<SentPage />} />

@@ -62,7 +62,7 @@ export default function PaymentReturnPage() {
             <>
               <h1 className="title">Payment didn't go through</h1>
               <p>{message || "The payment was not completed, so no link was created."} You can go back and try again.</p>
-              <Link to="/review" className="btn btn-primary">Back to your thali</Link>
+              <Link to="/review" className="btn btn-primary">Back to your basket</Link>
             </>
           )}
           {state === "error" && (

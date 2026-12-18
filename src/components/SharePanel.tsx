@@ -1,15 +1,18 @@
 import { useToast } from "./Toast";
+import { OCCASIONS, type OccasionId } from "../data/occasions";
 
 interface Props {
+  occasion: OccasionId;
   url: string;
   from: string;
   to: string;
 }
 
-/** Copy / WhatsApp / native share for a paid thali link. */
-export function SharePanel({ url, from, to }: Props) {
+/** Copy / WhatsApp / native share for a paid gift link. */
+export function SharePanel({ occasion, url, from, to }: Props) {
   const toast = useToast();
-  const shareText = `${from} sent you a Diwali thali 🪔 Open it here: ${url}`;
+  const o = OCCASIONS[occasion];
+  const shareText = `${from} sent you a ${o.giftTitle} ${o.emoji} Open it here: ${url}`;
 
   const copy = async () => {
     try {
@@ -23,7 +26,7 @@ export function SharePanel({ url, from, to }: Props) {
   const nativeShare = async () => {
     if (!navigator.share) return copy();
     try {
-      await navigator.share({ title: "A Diwali thali for you", text: shareText, url });
+      await navigator.share({ title: `A ${o.giftTitle} for you`, text: shareText, url });
     } catch {
       /* user cancelled */
     }

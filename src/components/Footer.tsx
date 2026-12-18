@@ -7,7 +7,7 @@ export function Footer() {
       {/* One link keeps the footer clean; /policies lists Terms, Privacy, Refund and Contact. */}
       <Link to="/policies">Policies</Link>
       <span>·</span>
-      <span>© {new Date().getFullYear()} {BRAND.name}</span>
+      <Link to="/">© {new Date().getFullYear()} {BRAND.name}</Link>
     </footer>
   );
 }

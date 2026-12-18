@@ -4,10 +4,10 @@ import { useRemoteThali } from "../lib/useRemoteThali";
 import happyUrl from "../assets/sounds/happy.mp3";
 import { ThaliPlate } from "../components/ThaliPlate";
 import { GiftList } from "../components/GiftList";
+import { Sky } from "../components/Sky";
 import { BRAND } from "../config/brand";
+import { OCCASIONS } from "../data/occasions";
 import { Footer } from "../components/Footer";
-
-const FIREWORK_COLORS = ["#fde047", "#f472b6", "#67e8f9", "#fb923c", "#a78bfa", "#4ade80"];
 
 /** What the recipient sees when they open the link. */
 export default function OpenThaliPage() {
@@ -19,7 +19,7 @@ export default function OpenThaliPage() {
   const music = useRef<HTMLAudioElement | null>(null);
   const [muted, setMuted] = useState(false);
 
-  // Background music loops while the thali is open; stop it when the visitor leaves the page.
+  // Background music loops while the gift is open; stop it when the visitor leaves the page.
   useEffect(() => () => music.current?.pause(), []);
 
   const open = () => {
@@ -44,13 +44,17 @@ export default function OpenThaliPage() {
     return () => window.clearTimeout(id);
   }, [opened, thali]);
 
+  useEffect(() => {
+    if (thali) document.title = `${thali.from || "Someone"} sent you a ${OCCASIONS[thali.occasion].giftTitle}`;
+  }, [thali]);
+
   if (remote.state === "loading") {
     return (
       <div className="page open-page">
         <div className="envelope-card">
-          <div className="envelope" aria-hidden><div className="seal">🪔</div></div>
-          <p className="kicker">Opening your thali…</p>
-          {remote.slow && <p className="slow-hint">Lighting the diyas — this can take up to a minute the first time. Please keep this page open.</p>}
+          <div className="envelope" aria-hidden><div className="seal">🎁</div></div>
+          <p className="kicker">Opening your gift…</p>
+          {remote.slow && <p className="slow-hint">Wrapping things up — this can take up to a minute the first time. Please keep this page open.</p>}
         </div>
       </div>
     );
@@ -60,7 +64,7 @@ export default function OpenThaliPage() {
     return (
       <div className="page open-page">
         <div className="envelope-card">
-          <h1 className="title">Couldn't open this thali</h1>
+          <h1 className="title">Couldn't open this gift</h1>
           <p>{remote.message}</p>
           <button className="btn btn-primary" onClick={remote.retry}>Try again</button>
         </div>
@@ -72,28 +76,29 @@ export default function OpenThaliPage() {
     return (
       <div className="page open-page">
         <div className="envelope-card">
-          <h1 className="title">Hmm, this thali link looks broken</h1>
+          <h1 className="title">Hmm, this link looks broken</h1>
           <p>Ask whoever sent it to share it again, or make one of your own.</p>
-          <Link to="/" className="btn btn-primary">Make a thali</Link>
+          <Link to="/" className="btn btn-primary">Make a gift</Link>
         </div>
       </div>
     );
   }
 
+  const o = OCCASIONS[thali.occasion];
   const from = thali.from || "Someone special";
   const to = thali.to || "you";
 
   return (
-    <div className="page open-page">
+    <div className={`page open-page theme-${o.id}`}>
       {!opened ? (
         <div className="envelope-card pop-in">
           <div className="envelope" aria-hidden>
-            <div className="seal">🪔</div>
+            <div className="seal">{o.emoji}</div>
           </div>
           <p className="kicker">Dear {to},</p>
-          <h1 className="title">{from} sent you a Diwali thali</h1>
+          <h1 className="title">{from} sent you a {o.giftTitle}</h1>
           <button className="btn btn-primary big" onClick={open}>
-            Open your thali
+            Open your {o.gift}
           </button>
         </div>
       ) : (
@@ -106,40 +111,24 @@ export default function OpenThaliPage() {
           >
             {muted ? "🔇" : "🔊"}
           </button>
-          <p className="kicker">Happy Diwali, {to}!</p>
-          <ThaliPlate items={thali.items} styles={thali.styles} animate />
+          <p className="kicker">{o.wish}, {to}!</p>
+          <ThaliPlate occasion={o.id} items={thali.items} styles={thali.styles} animate />
           {showNote && (
             <div className="note-card pop-in">
               {thali.note && <p>“{thali.note}”</p>}
               <p className="sign">— with love, {from}</p>
             </div>
           )}
-          {showNote && <GiftList items={thali.items} styles={thali.styles} from={from} />}
+          {showNote && <GiftList occasion={o.id} items={thali.items} styles={thali.styles} from={from} />}
           {showNote && (
             <div className="make-own pop-in">
-              <p className="make-own-title">💌 Want to make your own thali?</p>
-              <p>Fill a Diwali thali for someone you love and share it with them in a minute.</p>
-              <Link to="/" className="btn btn-primary">Make your own thali 🪔</Link>
-              <span className="make-own-brand">with {BRAND.name}</span>
+              <p className="make-own-title">💌 Want to send one too?</p>
+              <p>Fill a {o.giftTitle} for someone you love and share it in a minute. Birthdays, Christmas, New Year and Diwali — every occasion is covered.</p>
+              <Link to={o.path} className="btn btn-primary">Make your own {o.gift} {o.emoji}</Link>
+              <Link to="/" className="make-own-brand">See every occasion at {BRAND.name} →</Link>
             </div>
           )}
-          <div className="sky" aria-hidden>
-            {Array.from({ length: 7 }).map((_, i) => (
-              <span
-                key={i}
-                className="firework"
-                style={{
-                  left: `${8 + ((i * 37) % 84)}%`,
-                  top: `${6 + ((i * 23) % 38)}%`,
-                  color: FIREWORK_COLORS[i % FIREWORK_COLORS.length],
-                  animationDelay: `${(i * 0.7) % 3.5}s`,
-                }}
-              />
-            ))}
-            {Array.from({ length: 18 }).map((_, i) => (
-              <span key={`s${i}`} className="spark" style={{ left: `${(i * 53) % 100}%`, animationDelay: `${(i % 6) * 0.6}s`, animationDuration: `${5 + (i % 4)}s` }} />
-            ))}
-          </div>
+          <Sky occasion={o.id} />
         </div>
       )}
       <Footer />

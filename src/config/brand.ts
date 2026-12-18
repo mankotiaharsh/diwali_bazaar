@@ -1,9 +1,11 @@
 // ─── Change your brand here ─────────────────────────────────────────
 export const BRAND = {
+  // Also set BRAND_NAME on the backend so receipts match.
   name: "Diwali Bazaar",
-  tagline: "Fill a pooja thali with light and sweets, then send it to someone you love.",
-  // Next Diwali / Lakshmi Puja (YYYY-MM-DD). 2026 falls on 8 Nov, 2027 on 29 Oct — update each year.
-  diwaliDate: "2026-11-08",
+  tagline: "Digital gifts for birthdays and festivals: fill a thali, box or hamper and send it as a link.",
+  // Diwali / Lakshmi Puja dates (YYYY-MM-DD), oldest first. Add the next one each year;
+  // Christmas and New Year are worked out automatically, birthdays have no date.
+  diwaliDates: ["2026-11-08", "2027-10-29"],
   contactEmail: "harshmankotia01@gmail.com",
   // Shown on the Contact Us page (payment gateways check these). Leave "" to hide a line.
   operatorName: "Harsh Mankotia",
@@ -13,5 +15,5 @@ export const BRAND = {
   // Minimum shagun shown in the legal pages. The backend (SHAGUN_AMOUNT) enforces it — keep them equal.
   shagunAmount: 21,
   // Shown as "Last updated" on the Terms and Privacy pages — change it whenever you edit them.
-  legalUpdated: "1 November 2026",
+  legalUpdated: "18 December 2026",
 };

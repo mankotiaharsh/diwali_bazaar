@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useThali } from "../state/ThaliContext";
 import { ThaliPlate } from "../components/ThaliPlate";
 import { ITEM_BY_ID, NAME_MAX, isStyled, itemLooks } from "../data/items";
+import { OCCASIONS } from "../data/occasions";
 import { ApiError, formatRupees, usePublicConfig } from "../lib/api";
 import { payForThali, type PayOutcome, type PayStep } from "../lib/payment";
 import { toThaliData } from "../lib/thali";
@@ -42,6 +43,7 @@ const FIELD_LABEL: Record<Field, string> = {
 
 export default function ReviewPage() {
   const t = useThali();
+  const o = OCCASIONS[t.occasion];
   const navigate = useNavigate();
   const config = usePublicConfig();
   const [from, setFrom] = useState(t.from);
@@ -65,7 +67,7 @@ export default function ReviewPage() {
     amount: useRef<HTMLInputElement>(null),
   };
 
-  if (t.items.length === 0) return <Navigate to="/" replace />;
+  if (t.items.length === 0) return <Navigate to={o.path} replace />;
 
   const cleanPhone = normalizePhone(phone);
 
@@ -88,7 +90,7 @@ export default function ReviewPage() {
   // Every problem with the form. Format errors show while typing; "required" ones only after a Pay attempt.
   const errors: Partial<Record<Field, string>> = {};
   if (!from.trim()) errors.from = "Please enter your name.";
-  if (!to.trim()) errors.to = "Please tell us who the thali is for.";
+  if (!to.trim()) errors.to = `Please tell us who the ${o.gift} is for.`;
   if (!phone.trim()) errors.phone = "Please enter your mobile number.";
   else if (!cleanPhone) errors.phone = "Enter a valid 10-digit Indian mobile number.";
   if (!email.trim()) errors.email = "Please enter your email.";
@@ -135,12 +137,12 @@ export default function ReviewPage() {
   };
 
   return (
-    <div className="page review-page">
+    <div className={`page review-page theme-${o.id}`}>
       <div className="review-wrap">
-        <Link to="/" className="back">← Back to the shop</Link>
-        <h1 className="title">Your Diwali Thali</h1>
+        <Link to={o.path} className="back">← Back to the {o.name.toLowerCase()} shop</Link>
+        <h1 className="title">Your {o.giftTitle}</h1>
 
-        <ThaliPlate items={t.items} styles={t.styles} />
+        <ThaliPlate occasion={o.id} items={t.items} styles={t.styles} />
 
         <ul className="contents">
           {t.items.map((id) => {
@@ -210,7 +212,7 @@ export default function ReviewPage() {
               aria-describedby="phone-hint"
               onChange={(e) => setPhone(e.target.value)}
             />
-            {hint("phone", phone, "Needed by Cashfree for the payment. It is never shown to the person you send the thali to.")}
+            {hint("phone", phone, `Needed by Cashfree for the payment. It is never shown to the person you send the ${o.gift} to.`)}
           </label>
           <label>
             Your email
@@ -326,7 +328,7 @@ export default function ReviewPage() {
             <p className="pay-problem" role="alert">Payments aren't available right now. Please try again later.</p>
           ) : (
             <button className="btn btn-primary full" disabled={busy || !config} onClick={pay}>
-              {step ? STEP_LABEL[step] : `Pay ${total !== null ? formatRupees(total) : ""} & create link 🪔`}
+              {step ? STEP_LABEL[step] : `Pay ${total !== null ? formatRupees(total) : ""} & create link ${o.emoji}`}
             </button>
           )}
 
@@ -348,7 +350,7 @@ export default function ReviewPage() {
           <p className="pay-secure">🔒 Secure payment by Cashfree · UPI, cards, netbanking &amp; wallets</p>
         </div>
 
-        <button className="btn btn-ghost full" disabled={busy} onClick={() => { if (confirm("Start a new thali?")) t.reset(); }}>
+        <button className="btn btn-ghost full" disabled={busy} onClick={() => { if (confirm(`Start a new ${o.gift}?`)) t.reset(); }}>
           Start over
         </button>
         <Footer />

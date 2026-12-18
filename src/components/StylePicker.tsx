@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Modal } from "./Modal";
 import { ITEM_BY_ID, MULTI_PICK, STYLE_OPTIONS, type StyledItemId } from "../data/items";
+import { OCCASIONS } from "../data/occasions";
 import { useThali } from "../state/ThaliContext";
 import { usePublicConfig } from "../lib/api";
 import { priceLabel, priceOf } from "../lib/pricing";
@@ -13,10 +14,11 @@ interface Props {
 
 /**
  * Pick designs of an item and put them on the thali.
- * Single-pick items (diya) apply on tap; multi-pick items (mithai, patakhe) collect ticks until "Done".
+ * Single-pick centrepieces (diya, cake…) apply on tap; multi-pick items collect ticks until "Done".
  */
 export function StylePicker({ itemId, onClose }: Props) {
-  const { has, toggle, styles, setStyles } = useThali();
+  const { has, toggle, styles, setStyles, occasion } = useThali();
+  const gift = OCCASIONS[occasion].gift;
   const prices = usePublicConfig()?.item_prices;
   const [picked, setPicked] = useState<string[]>([]);
   const [focus, setFocus] = useState("");
@@ -82,13 +84,13 @@ export function StylePicker({ itemId, onClose }: Props) {
       {multi ? (
         <button className="btn btn-primary full" onClick={done} disabled={!picked.length && !onPlate}>
           {picked.length
-            ? `Add ${picked.length} to thali${pickedTotal ? ` · ₹${pickedTotal}` : ""}`
-            : onPlate ? `Remove ${name} from thali` : `Pick at least one ${name}`}
+            ? `Add ${picked.length} to ${gift}${pickedTotal ? ` · ₹${pickedTotal}` : ""}`
+            : onPlate ? `Remove ${name} from ${gift}` : `Pick at least one ${name}`}
         </button>
       ) : (
         onPlate && (
           <button className="btn btn-ghost full" onClick={() => { toggle(itemId); onClose(); }}>
-            Remove {name} from thali
+            Remove {name} from {gift}
           </button>
         )
       )}

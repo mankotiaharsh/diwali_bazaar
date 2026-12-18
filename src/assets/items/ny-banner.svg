@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<path d="M10 40 Q100 70 190 40" stroke="#a16207" stroke-width="3" fill="none"/>
+  <path d="M11 42 h22 l-11 24Z" fill="#dc2626"/><path d="M37 50 h22 l-11 24Z" fill="#facc15"/><path d="M63 55 h22 l-11 24Z" fill="#3b82f6"/><path d="M89 57 h22 l-11 24Z" fill="#ec4899"/><path d="M115 55 h22 l-11 24Z" fill="#22c55e"/><path d="M141 50 h22 l-11 24Z" fill="#8b5cf6"/><path d="M167 42 h22 l-11 24Z" fill="#f97316"/>
+  <rect x="22" y="92" width="156" height="78" rx="12" fill="#1e1b4b" stroke="#facc15" stroke-width="5"/>
+  <text x="100" y="126" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-weight="800" font-size="25" fill="#fde047">HAPPY</text>
+  <text x="100" y="156" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-weight="800" font-size="22" fill="#fff">NEW YEAR</text>
+  <g fill="#fde047"><circle cx="36" cy="106" r="3"/><circle cx="164" cy="106" r="3"/><circle cx="36" cy="156" r="3"/><circle cx="164" cy="156" r="3"/></g>
+</svg>

@@ -1,33 +1,38 @@
-import thaliImg from "../assets/thali.svg";
 import { getStyle, itemLooks, type ItemId, type StyleChoice } from "../data/items";
+import { OCCASIONS, type OccasionId } from "../data/occasions";
 
 interface Props {
+  occasion: OccasionId;
   items: ItemId[];
   styles: StyleChoice;
   /** Play the "items land on the plate" animation. */
   animate?: boolean;
 }
 
-/** A brass pooja thali with the diya in the centre and everything else arranged around it. */
-export function ThaliPlate({ items, styles, animate = false }: Props) {
-  const ring = items.filter((i) => i !== "diya");
-  const hasDiya = items.includes("diya");
+/**
+ * The occasion's plate (brass thali, party plate, wreath, midnight plate) with its centrepiece
+ * (diya, cake, tree, clock) in the middle and everything else arranged in a ring around it.
+ */
+export function ThaliPlate({ occasion, items, styles, animate = false }: Props) {
+  const o = OCCASIONS[occasion];
+  const ring = items.filter((i) => i !== o.centre);
+  const hasCentre = items.includes(o.centre);
   const slots = Math.max(ring.length, 1);
   // Shrink items as the ring fills up so they don't overlap.
   const size = ring.length > 6 ? 21 : 26;
-  const diya = getStyle("diya", styles.diya[0]);
+  const centre = getStyle(o.centre, styles[o.centre][0]);
   let landed = 0;
 
   return (
-    <div className={`thali${animate ? " thali-animate" : ""}${hasDiya ? " is-lit" : ""}`}>
-      <img className="thali-base" src={thaliImg} alt="Brass pooja thali" />
+    <div className={`thali theme-${occasion}${animate ? " thali-animate" : ""}${hasCentre ? " is-lit" : ""}`}>
+      <img className="thali-base" src={o.plate} alt={o.plateAlt} />
 
       {ring.flatMap((id, i) => {
         const angle = (i / slots) * 2 * Math.PI - Math.PI / 2;
         const x = 50 + Math.cos(angle) * 31;
         const y = 50 + Math.sin(angle) * 31;
         const looks = itemLooks(id, styles);
-        // Several sweets or crackers share one spot: shrink them and fan them out around it.
+        // Several designs share one spot: shrink them and fan them out around it.
         const n = looks.length;
         const w = n === 1 ? size : size * (n === 2 ? 0.72 : 0.6);
         const spread = n === 1 ? 0 : size * 0.3;
@@ -50,11 +55,11 @@ export function ThaliPlate({ items, styles, animate = false }: Props) {
         });
       })}
 
-      {hasDiya && (
+      {hasCentre && (
         <img
-          className="thali-diya"
-          src={diya.image}
-          alt={`Diya — ${diya.name}`}
+          className="thali-centre"
+          src={centre.image}
+          alt={centre.name}
           style={{ animationDelay: animate ? `${0.5 + landed * 0.18}s` : "0s" }}
         />
       )}

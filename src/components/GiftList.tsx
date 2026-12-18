@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { ITEM_BY_ID, itemLooks, type ItemId, type StyleChoice } from "../data/items";
+import { OCCASIONS, type OccasionId } from "../data/occasions";
 
 interface Props {
+  occasion: OccasionId;
   items: ItemId[];
   styles: StyleChoice;
   from: string;
@@ -10,8 +12,9 @@ interface Props {
 /** Gifts shown before "Show all". */
 const PREVIEW = 5;
 
-/** Everything on the thali, shown to the recipient as gifts — pictures and names, never prices. */
-export function GiftList({ items, styles, from }: Props) {
+/** Everything in the thali / box / hamper, shown to the recipient as gifts — pictures and names, never prices. */
+export function GiftList({ occasion, items, styles, from }: Props) {
+  const o = OCCASIONS[occasion];
   const [expanded, setExpanded] = useState(false);
   const gifts = items.flatMap((id) =>
     itemLooks(id, styles).map((look) => ({ ...look, category: ITEM_BY_ID[id].name })),
@@ -21,9 +24,9 @@ export function GiftList({ items, styles, from }: Props) {
   const shown = expanded ? gifts : gifts.slice(0, PREVIEW);
 
   return (
-    <section className="gifts pop-in" aria-label="Your Diwali gifts">
-      <h2>🪔 What's in your thali</h2>
-      <p className="gifts-sub">🎁 {from} sent you {gifts.length === 1 ? "a Diwali gift" : `${gifts.length} Diwali gifts`}</p>
+    <section className="gifts pop-in" aria-label={`Your ${o.name} gifts`}>
+      <h2>{o.emoji} What's in your {o.gift}</h2>
+      <p className="gifts-sub">🎁 {from} sent you {gifts.length === 1 ? `a ${o.name} gift` : `${gifts.length} ${o.name} gifts`}</p>
       <ul id="gift-list">
         {shown.map((g, i) => (
           // Newly revealed gifts pop in one after another too.
