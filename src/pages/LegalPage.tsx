@@ -53,7 +53,7 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
   },
   terms: {
     title: "Terms & Conditions",
-    summary: `${name} lets you make a digital gift — a Diwali thali, a birthday box, or a Christmas or New Year hamper — and send it as a link. Many items are free and some cost ₹10 each; each link also carries a shagun of at least ${SHAGUN}. Everything is paid together, securely through Cashfree. Be kind with what you write, share links only with people you trust, and remember that nothing here is a physical product.`,
+    summary: `${name} lets you make a digital gift — a Diwali thali, a birthday box, or a Christmas or New Year hamper — and send it as a link. Many items are free and some cost ₹10 each; adding photos costs ₹10; each link also carries a shagun of at least ${SHAGUN}. Everything is paid together, securely through Cashfree. Be kind with what you write, share links only with people you trust, and remember that nothing here is a physical product.`,
     sections: [
       {
         heading: "1. About these terms",
@@ -68,7 +68,7 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
         body: [
           `${name} lets you choose illustrated items (such as a diya, mithai, a birthday cake, balloons, a Christmas tree or fireworks), add an optional message and, after paying a one-time shagun, receive a link that shows your digital gift to whoever opens it.`,
           [
-            "Building and previewing a thali is free. To create its share link you pay for any priced items you chose plus a shagun of at least the minimum shown (or any higher amount you choose).",
+            "Building and previewing a thali is free. To create its share link you pay for any priced items you chose (and ₹10 if you added photos) plus a shagun of at least the minimum shown (or any higher amount you choose).",
             "Every thali is a digital greeting only. No physical goods are sold, shipped or delivered, and the items shown are illustrations.",
             "Patakhe and fireworks in the Service are digital illustrations only. If you celebrate with real fireworks, please follow local laws, any restrictions on timing or type, and safety guidance.",
             "No account or sign-up is required.",
@@ -79,7 +79,7 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
         heading: "3. Payments",
         body: [
           [
-            `Item prices (Free or ₹10 each) are shown next to every item and listed in the bill before you pay. The minimum shagun for each thali link is ${SHAGUN} (Indian Rupees), and you may choose to give more. The total on the payment button (items plus shagun) is the amount charged.`,
+            `Item prices (Free or ₹10 each) are shown next to every item. Adding photos costs a flat ₹10 per thali, however many photos you add. Everything is listed in the bill before you pay. The minimum shagun for each thali link is ${SHAGUN} (Indian Rupees), and you may choose to give more. The total on the payment button (items plus shagun) is the amount charged.`,
             "Payments are processed by Cashfree Payments, a licensed payment aggregator. We never see or store your card, UPI or bank details.",
             "Your link is created only after Cashfree confirms the payment. If a payment fails, no link is created.",
             "A receipt and invoice are emailed to the address you provide after a successful payment.",
@@ -96,7 +96,7 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
       {
         heading: "5. Your content and conduct",
         body: [
-          'You are solely responsible for the names, messages and any other content you add to a thali ("Your Content"). You confirm that you have the right to use Your Content and that it does not break any law or anyone else\'s rights.',
+          'You are solely responsible for the names, messages, photos and any other content you add to a thali ("Your Content"). You confirm that you have the right to use Your Content and that it does not break any law or anyone else\'s rights.',
           "You agree not to use the Service to:",
           [
             "send content that is abusive, harassing, threatening, hateful, obscene, defamatory or otherwise unlawful;",
@@ -104,6 +104,7 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
             "impersonate any person, or misrepresent who a thali is from;",
             "send spam, scams, phishing or misleading content;",
             "share another person's personal or sensitive information without their consent;",
+            "upload photos you don't have the right to share, photos of other people without their permission, or sexual, violent or otherwise explicit images;",
             "interfere with, disrupt, overload or attempt to gain unauthorised access to the Service or its infrastructure.",
           ],
           "We do not review thalis before they are shared, but we may remove a thali that breaks these Terms. You keep ownership of Your Content, and you control who receives your link.",
@@ -238,7 +239,7 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
       {
         heading: "7. Data retention",
         body: [
-          "Paid thalis are kept so their links keep working, and payment records are kept as long as required for accounting, tax and legal purposes. Unpaid checkouts are kept only as long as needed to confirm whether they were paid. Data kept in your browser tab is cleared when you close it. You can ask us to delete a thali at any time (see section 9).",
+          "Paid thalis, including their photos, are kept so their links keep working, and payment records are kept as long as required for accounting, tax and legal purposes. Unpaid checkouts are kept only as long as needed to confirm whether they were paid, and photos added to a thali that is never paid for are deleted automatically within about a day. Data kept in your browser tab is cleared when you close it. You can ask us to delete a thali at any time (see section 9).",
         ],
       },
       {
@@ -251,9 +252,9 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
         heading: "9. Your rights and choices",
         body: [
           [
-            "You choose what to enter: the message is optional and you can use nicknames. The mobile number and email are required only to make the payment and send your receipt.",
+            "You choose what to enter: the message and photos are optional and you can use nicknames. The mobile number and email are required only to make the payment and send your receipt.",
             "An unpaid thali in your browser disappears when you close the tab, or at any time with \"Start over\".",
-            "If you shared a link by mistake, or want a thali taken down, write to us with the link and we will remove it.",
+            "If you shared a link by mistake, or want a thali taken down, write to us with the link and we will remove it, including its photos.",
           ],
           `Subject to applicable law, including the Digital Personal Data Protection Act, 2023, you may contact us at ${contactEmail} to ask about, correct or erase any personal data relating to you, or to raise a grievance.`,
         ],
@@ -285,7 +286,7 @@ const CONTENT: Record<"terms" | "privacy" | "refund" | "contact", LegalDoc> = {
       {
         heading: "1. What you pay for",
         body: [
-          `You pay once per thali link: the price of any priced items you chose (₹10 each; many are free) plus a shagun of at least ${SHAGUN}, which you may increase. It is a digital service: your link is created and shown to you immediately after Cashfree confirms the payment. Nothing is shipped.`,
+          `You pay once per thali link: the price of any priced items you chose (₹10 each; many are free), ₹10 if you added photos, plus a shagun of at least ${SHAGUN}, which you may increase. It is a digital service: your link is created and shown to you immediately after Cashfree confirms the payment. Nothing is shipped.`,
         ],
       },
       {
